@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>יומן המסע שלנו</title>
+<meta name="theme-color" content="#3a0d22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="המסע שלנו">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4e9da,#1a0a12);--panel:light-dark(#fffaf2,#2a1220);--ink:light-dark(#2a0d1a,#f6e8dc);--mute:light-dark(#7a5a63,#b9979f);--ruby:light-dark(#b3123b,#ff4d6d);--gold:light-dark(#b97a00,#f5b83d);--line:light-dark(#e2cdb8,#4a2235);--deep:#3a0d22}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Suez One",Rubik,serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:500}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.screen{display:none}.screen.on{display:block}
+.go{background:var(--ruby);color:#fff}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--mute)}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px;color:var(--mute)}
+input[type=text],input[type=email],input[type=password],input[type=date],textarea,select{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Gate screens (setup / login / pairing) ===== -->
+<style>
+.gate{min-height:100vh;background:var(--deep);color:#f8e7d8;display:grid;place-items:center;padding:24px 16px}
+.gate .box{width:min(420px,100%)}
+.gate .logo{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.gate h1{font-size:36px;color:#fff}
+.gate p{color:#e4b9c4;margin:4px 0 0}
+.gate .card{background:#4f1530;border:2px solid #7a2a4c;border-radius:18px;padding:18px}
+.gate label{color:#e4b9c4}
+.gate input{background:#2a0a18;border-color:#7a2a4c;color:#fff}
+.gate .go{width:100%;margin-top:16px;background:#f5b83d;color:#1a0a12;font-weight:700}
+.gate .link{background:none;color:#f5b83d;min-height:40px;padding:0;margin-top:10px;text-decoration:underline}
+.err{color:#ff8fa3;font-size:14px;min-height:20px;margin-top:8px}
+.or{text-align:center;color:#e4b9c4;margin:16px 0;font-size:14px}
+.code{font:34px "Suez One",serif;letter-spacing:6px;color:#f5b83d;text-align:center;direction:ltr}
+</style>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 52 52"><path d="M8 6h30l6 6v34H8z" fill="#f4e0c4"/><path d="M38 6v6h6" fill="#d8bb93"/><path d="M14 18h22M14 25h22M14 32h14" stroke="#b3123b" stroke-width="3" stroke-linecap="round"/><path d="M33 41c-4-3-7-5-7-8a3 3 0 0 1 7-1 3 3 0 0 1 7 1c0 3-3 5-7 8z" fill="#b3123b"/></symbol></svg>
+
+<section class="screen gate" id="scr-setup"><div class="box">
+ <div class="logo"><svg width="52" height="52"><use href="#logo"/></svg><div><h1>כמעט מוכן</h1><p>חסרות הגדרות Firebase</p></div></div>
+ <div class="card">פתחו את <b>index.html</b>, מצאו את <b>FIREBASE_CONFIG</b> בתחילת הסקריפט והדביקו שם את ההגדרות מ־Firebase. ההוראות המלאות בקובץ <b>מדריך התקנה.md</b>.</div>
+</div></section>
+
+<section class="screen gate" id="scr-loading"><div class="box" style="text-align:center"><svg width="64" height="64"><use href="#logo"/></svg><p>פותח את היומן…</p></div></section>
+
+<section class="screen gate" id="scr-auth"><div class="box">
+ <div class="logo"><svg width="52" height="52"><use href="#logo"/></svg><div><h1>יומן המסע שלנו</h1><p>משימות, זיכרונות ורעיונות — לשנינו</p></div></div>
+ <form class="card" id="authForm" novalidate>
+  <div id="nameRow" hidden><label for="a-name">איך לקרוא לך?</label><input type="text" id="a-name" maxlength="20" autocomplete="nickname"></div>
+  <label for="a-email">מייל</label><input type="email" id="a-email" autocomplete="email" dir="ltr">
+  <label for="a-pass">סיסמה</label><input type="password" id="a-pass" autocomplete="current-password" dir="ltr">
+  <div class="err" id="authErr"></div>
+  <button class="go" type="submit" id="authGo">כניסה</button>
+  <button class="link" type="button" id="authToggle">אין לך חשבון? הרשמה</button>
+  <button class="link" type="button" id="authReset" style="display:block">שכחתי סיסמה</button>
+ </form>
+</div></section>
+
+<section class="screen gate" id="scr-pair"><div class="box">
+ <div class="logo"><svg width="52" height="52"><use href="#logo"/></svg><div><h1 id="pairHi">שלום!</h1><p>בואו נחבר את שניכם ליומן אחד</p></div></div>
+ <div class="card">
+  <button class="go" style="margin-top:0" id="createBtn">פתיחת יומן חדש</button>
+  <p style="font-size:14px;margin-top:8px">תקבלו קוד ותשלחו אותו לבן/בת הזוג.</p>
+  <div class="or">— או —</div>
+  <label for="joinCode">יש לך קוד מבן/בת הזוג?</label>
+  <input type="text" id="joinCode" maxlength="6" dir="ltr" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:22px" autocomplete="off">
+  <button class="go" id="joinBtn">הצטרפות ליומן</button>
+  <div class="err" id="pairErr"></div>
+  <button class="link" type="button" data-s="logout">יציאה מהחשבון</button>
+ </div>
+</div></section>
+
+<!-- ===== Main app ===== -->
+<div class="screen" id="scr-app">
+<style>
+.top{background:var(--deep);color:#f8e7d8;padding:16px 0 24px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--gold) 0 16px,transparent 16px 24px);opacity:.55}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.brand h1{font-size:clamp(26px,7vw,40px);color:#fff;flex:1}
+.gear{background:#4f1530;color:#f8e7d8;border:2px solid #7a2a4c;padding:0 12px;flex:none}
+.party{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.hero{background:#4f1530;border:2px solid #7a2a4c;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
+.av{width:48px;height:48px;flex:none;border-radius:12px;display:grid;place-items:center;font:26px "Suez One",serif;color:var(--deep);background:#f5b83d;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.hero.p2 .av{background:#ff8fa3}
+.hero b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero small{color:#e4b9c4;font-size:13px}
+.bar{height:10px;border-radius:6px;background:#2a0a18;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f5b83d;border-radius:6px;transition:width .8s}
+.hero.p2 .bar i{background:#ff8fa3}
+.heart{display:grid;place-items:center;text-align:center;padding:0 4px}
+.heart strong{font:26px "Suez One",serif;color:#fff;display:block}
+.heart span{font-size:13px;color:#e4b9c4}
+@media(max-width:560px){.party{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.heart{grid-column:1/-1;grid-row:1;display:flex;gap:10px;justify-content:center}.heart strong{display:inline}}
+.status{font-size:13px;color:#e4b9c4;margin-top:12px}
+.banner{background:#f5b83d;color:#1a0a12;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner button{background:#1a0a12;color:#fff;min-height:36px}
+</style>
+<header class="top"><div class="wrap">
+ <div class="brand"><svg width="44" height="44" aria-hidden="true"><use href="#logo"/></svg><h1>יומן המסע שלנו</h1><button class="gear" id="gearBtn">הגדרות</button></div>
+ <div class="party">
+  <div class="hero p1"><div class="av" id="av1">?</div><div style="flex:1"><b id="n1">אני</b><small id="l1">רמה 1</small><div class="bar"><i id="b1"></i></div></div></div>
+  <div class="heart"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 29C7 21 1 15 1 9a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-6 12-16 20z" fill="#ff4d6d"/></svg><div><strong id="pl">1</strong><span>רמת הזוג</span></div></div>
+  <div class="hero p2"><div class="av" id="av2">?</div><div style="flex:1"><b id="n2">בן/בת הזוג</b><small id="l2">עוד לא הצטרף/ה</small><div class="bar"><i id="b2"></i></div></div></div>
+ </div>
+ <div class="status" id="status"></div>
+ <div id="banners"></div>
+</div></header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;padding-block:10px;overflow-x:auto;scrollbar-width:none}
+.tab{background:transparent;color:var(--mute);flex:none;display:flex;gap:6px;align-items:center}
+.tab[aria-selected=true]{background:var(--ruby);color:#fff}
+.tab em{font-style:normal;font-size:13px;background:rgba(0,0,0,.14);border-radius:20px;padding:0 7px}
+.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;z-index:8;background:var(--gold);color:#1a0a12;font-weight:700;border-radius:30px;min-height:56px;padding:0 22px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+</style>
+<nav class="tabs"><div class="wrap" role="tablist">
+ <button class="tab" role="tab" data-t="quests" aria-selected="true">משימות <em id="cq">0</em></button>
+ <button class="tab" role="tab" data-t="mem" aria-selected="false">זיכרונות <em id="cm">0</em></button>
+ <button class="tab" role="tab" data-t="ideas" aria-selected="false">רעיונות <em id="ci">0</em></button>
+ <button class="tab" role="tab" data-t="thanks" aria-selected="false">צנצנת תודה <em id="ct">0</em></button>
+</div></nav>
+<button class="fab" id="addBtn">+ משימה חדשה</button>
+
+<style>
+main{padding:20px 0 110px}
+.sec{display:none}.sec.on{display:block}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--panel);border:2px solid var(--line);min-height:38px;padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ruby);color:var(--ruby)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;position:relative;display:flex;flex-direction:column;gap:8px}
+.card.done{opacity:.62}
+.card.main{border-color:var(--gold);box-shadow:0 4px 0 var(--gold)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);align-items:center}
+.xp{font:15px "Suez One",serif;color:var(--gold);white-space:nowrap}
+.card h3{font-size:21px}
+.card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.loot{background:light-dark(#fdf0d6,#3a1a10);border-radius:10px;padding:6px 10px;font-size:14px}
+.loot b{color:var(--gold)}
+.late{color:var(--ruby);font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.stars{display:inline-flex;gap:2px}
+.empty{text-align:center;padding:40px 16px;color:var(--mute);border:2px dashed var(--line);border-radius:16px;grid-column:1/-1}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:6px}
+.sub{font-size:20px;margin:0 0 12px}
+.dates{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scroll-snap-type:x mandatory}
+.date{flex:none;scroll-snap-align:start;background:var(--deep);color:#f8e7d8;border-radius:14px;padding:12px 16px;min-width:150px}
+.date strong{font:32px "Suez One",serif;color:#f5b83d;display:block;line-height:1}
+.date span{font-size:14px}
+.heartbtn{background:transparent;border:2px solid var(--line);display:inline-flex;gap:6px;align-items:center;color:var(--mute)}
+.heartbtn[aria-pressed=true]{border-color:var(--ruby);color:var(--ruby)}
+.kind{font-size:13px;font-weight:700;color:var(--ruby)}
+.pin{position:absolute;top:12px;inset-inline-end:12px;background:transparent;min-height:36px;padding:0 6px}
+.jar{display:flex;gap:18px;align-items:center;background:var(--deep);color:#f8e7d8;border-radius:18px;padding:18px;margin-bottom:16px;flex-wrap:wrap}
+.jar svg{flex:none}
+.jar h2{font-size:28px;color:#fff}
+.jar p{margin:6px 0 12px;color:#e4b9c4}
+.note{background:light-dark(#fff3c4,#3d2a10);border-color:var(--gold);transform:rotate(-.6deg)}
+.note:nth-child(even){transform:rotate(.7deg)}
+.drawn{margin-bottom:16px;animation:pop .45s ease-out}
+.drawn p{font-size:21px!important}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg);opacity:0}}
+</style>
+<main class="wrap">
+ <section class="sec on" id="s-quests">
+  <div class="filters" id="qf">
+   <button class="chip" data-f="mine" aria-pressed="true">בשבילי</button>
+   <button class="chip" data-f="sent" aria-pressed="false">ששלחתי</button>
+   <button class="chip" data-f="all" aria-pressed="false">כל הפתוחות</button>
+   <button class="chip" data-f="done" aria-pressed="false">היכל התהילה</button>
+  </div>
+  <div class="grid" id="qlist"></div>
+ </section>
+ <section class="sec" id="s-mem"><div id="dates"></div><div class="filters" id="mf"></div><div class="grid" id="mlist"></div></section>
+ <section class="sec" id="s-ideas"><div class="grid" id="ilist"></div></section>
+ <section class="sec" id="s-thanks">
+  <div class="jar"><svg id="jarSvg" viewBox="0 0 160 200" width="130" height="162" aria-hidden="true"></svg><div style="flex:1;min-width:200px"><h2 id="jarN">הצנצנת ריקה</h2><p id="jarP"></p><button class="go" id="drawBtn" data-a="draw" hidden>שלוף פתק אקראי</button></div></div>
+  <div id="drawn"></div>
+  <div class="grid" id="tlist"></div>
+ </section>
+</main>
+</div>
+
+<!-- ===== Dialog + toast ===== -->
+<style>
+.dlg{position:fixed;inset:0;background:rgba(20,4,12,.6);display:none;place-items:end center;z-index:20}
+.dlg.on{display:grid}
+.sheet{background:var(--panel);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border-top:6px solid var(--gold)}
+@media(min-width:620px){.dlg{place-items:center}.sheet{border-radius:20px}}
+.sheet h2{font-size:26px;margin-bottom:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;background:var(--bg);border:2px solid var(--line);font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--ruby);background:var(--ruby);color:#fff}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px;color:var(--ink)}
+.check input{width:22px;height:22px}
+.foot{display:flex;gap:8px;margin-top:18px}
+.foot .go{flex:1}
+.set{display:flex;flex-direction:column;gap:10px}
+.set .row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}
+.set .code{font:28px "Suez One",serif;letter-spacing:5px;color:var(--gold);direction:ltr}
+.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,40px);opacity:0;background:var(--deep);color:#fff;border:2px solid #f5b83d;border-radius:14px;padding:12px 20px;font:20px "Suez One",serif;z-index:30;transition:.35s;pointer-events:none;text-align:center;max-width:90vw}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast small{display:block;font:14px Rubik,sans-serif;color:#e4b9c4}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><form class="sheet" id="form"></form></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+/* ================================================================
+   הדביקו כאן את ההגדרות מ־Firebase (Project settings → Your apps)
+   ================================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+/* ================================================================ */
+
+const $=s=>document.querySelector(s);
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey==='PASTE_HERE'){show('setup');throw new Error('missing config')}
+show('loading');
+
+const V='10.12.2',G=`https://www.gstatic.com/firebasejs/${V}/`;
+const {initializeApp}=await import(G+'firebase-app.js');
+const {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,signOut,sendPasswordResetEmail}=await import(G+'firebase-auth.js');
+const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,updateDoc,deleteDoc,getDoc,onSnapshot,arrayUnion}=await import(G+'firebase-firestore.js');
+
+const app=initializeApp(FIREBASE_CONFIG);
+const auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+
+/* ---------- helpers ---------- */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const DIFF={easy:{t:'קלה',xp:10,s:1},mid:{t:'בינונית',xp:25,s:2},epic:{t:'אפית',xp:50,s:3}};
+const TYPE={side:'משימת צד',main:'משימה ראשית',daily:'יומית'};
+const MCAT={dates:'תאריכים',food:'אוכל וטעמים',gifts:'מידות ומתנות',people:'משפחה וחברים',home:'בית וסידורים',misc:'כללי'};
+const IKIND={idea:'רעיון',thought:'מחשבה',dream:'חלום משותף',date:'רעיון לדייט'};
+const TITLES=['טירון/ית','הרפתקן/ית','אביר/ה','גיבור/ה','אלוף/ה','אגדה'];
+const COL={quests:'quests',mem:'memories',ideas:'ideas',thanks:'thanks'};
+const st={me:null,cid:null,couple:null,quests:[],mem:[],ideas:[],thanks:[],tab:'quests',qf:'mine',mf:'all'};
+let unsubs=[],installEvt=null;
+
+const star=on=>`<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L10 14.9 4.4 18l1.3-6.2L1 7.5l6.3-.7z" fill="${on?'var(--gold)':'var(--line)'}"/></svg>`;
+const heart=`<svg width="16" height="15" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 29C7 21 1 15 1 9a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-6 12-16 20z" fill="currentColor"/></svg>`;
+
+const partner=()=>(st.couple?.members||[]).find(m=>m!==st.me)||null;
+const rawName=id=>st.couple?.names?.[id]||'';
+const nm=id=>!id||id==='partner'?'בן/בת הזוג':id===st.me?'אני':(rawName(id)||'בן/בת הזוג');
+const xpOf=id=>st.quests.filter(q=>q.done&&(q.to===id||q.to==='both')).reduce((a,q)=>a+(DIFF[q.diff]?.xp||0),0);
+const lvl=xp=>({n:Math.floor(xp/100)+1,p:xp%100});
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=d=>d.toLocaleDateString('he-IL',{day:'numeric',month:'short'});
+const toTo=t=>t==='partner'&&partner()?partner():t;
+
+/* ---------- render ---------- */
+function heroes(){
+ [st.me,partner()].forEach((id,i)=>{const k=i+1;
+  if(!id){$('#n'+k).textContent='בן/בת הזוג';$('#l'+k).textContent='שלחו את הקוד מההגדרות';$('#av'+k).textContent='?';$('#b'+k).style.width='0';return}
+  const x=xpOf(id),L=lvl(x),name=rawName(id)||(id===st.me?'אני':'בן/בת הזוג');
+  $('#n'+k).textContent=name;$('#av'+k).textContent=name.trim()[0]||'?';
+  $('#l'+k).textContent=`רמה ${L.n} · ${TITLES[Math.min(L.n-1,5)]} · ${x} XP`;$('#b'+k).style.width=L.p+'%';
+ });
+ const p=partner();$('#pl').textContent=Math.floor((xpOf(st.me)+(p?xpOf(p):0))/150)+1;
+}
+function qVisible(q){const f=st.qf;if(f==='done')return q.done;if(q.done)return false;
+ if(f==='mine')return q.to===st.me||q.to==='both';if(f==='sent')return q.by===st.me;return true}
+function renderQuests(){
+ const key=q=>st.qf==='done'?-(q.doneAt||0):((q.due?pd(q.due).getTime():9e15)+(q.type==='main'?-1e14:0));
+ const list=st.quests.filter(qVisible).sort((a,b)=>key(a)-key(b));
+ const open=st.quests.filter(q=>!q.done&&(q.to===st.me||q.to==='both')).length;
+ $('#cq').textContent=open;
+ try{open?navigator.setAppBadge?.(open):navigator.clearAppBadge?.()}catch(e){}
+ if(!list.length){$('#qlist').innerHTML=`<div class="empty"><h3>${st.qf==='done'?'היכל התהילה עוד ריק':'אין משימות פתוחות כאן'}</h3>${st.qf==='done'?'משימות שתסיימו יופיעו כאן עם ה־XP שהרווחתם.':'לחצו על "משימה חדשה" ושלחו משימה ראשונה.'}</div>`;return}
+ const t=today();
+ $('#qlist').innerHTML=list.map(q=>{const d=DIFF[q.diff]||DIFF.easy,due=pd(q.due),late=due&&!q.done&&due<t;
+  const to=q.to==='both'?'לשנינו':(q.to===st.me?'בשבילי':'בשביל '+esc(nm(q.to)));
+  return `<article class="card ${q.type==='main'?'main':''} ${q.done?'done':''}">
+   <div class="meta"><span class="kind">${TYPE[q.type]||TYPE.side}</span><span class="stars" title="קושי: ${d.t}">${[1,2,3].map(i=>star(i<=d.s)).join('')}</span><span class="xp" style="margin-inline-start:auto">+${d.xp} XP</span></div>
+   <h3>${esc(q.title)}</h3>${q.note?`<p>${esc(q.note)}</p>`:''}
+   ${q.loot?`<div class="loot"><b>פרס:</b> ${esc(q.loot)}</div>`:''}
+   <div class="meta"><span>${to} · מאת ${esc(nm(q.by))}</span>${due?`<span class="${late?'late':''}">${late?'באיחור · ':''}עד ${fmt(due)}</span>`:''}${q.done&&q.doneAt?`<span>הושלם ${fmt(new Date(q.doneAt))}</span>`:''}</div>
+   <div class="acts">${q.done?`<button class="ghost" data-a="undo" data-id="${esc(q.id)}">החזר לפתוחות</button>`:`<button class="go" data-a="done" data-id="${esc(q.id)}">הושלם!</button>`}
+   ${q.by===st.me?`<button class="ghost" data-a="del" data-k="quests" data-id="${esc(q.id)}">מחק</button>`:''}</div></article>`}).join('');
+}
+function renderMem(){
+ $('#cm').textContent=st.mem.length;
+ $('#mf').innerHTML=['all',...Object.keys(MCAT)].map(c=>`<button class="chip" data-m="${c}" aria-pressed="${st.mf===c}">${c==='all'?'הכול':MCAT[c]}</button>`).join('');
+ const t=today(),up=st.mem.filter(m=>m.date).map(m=>{let d=pd(m.date);if(m.yearly){d=new Date(t.getFullYear(),d.getMonth(),d.getDate());if(d<t)d.setFullYear(d.getFullYear()+1)}return{m,d,n:Math.round((d-t)/864e5)}}).filter(x=>x.n>=0).sort((a,b)=>a.n-b.n).slice(0,8);
+ $('#dates').innerHTML=up.length?`<h2 class="sub">מה מתקרב</h2><div class="dates">${up.map(x=>`<div class="date"><strong>${x.n===0?'היום!':x.n}</strong><span>${x.n===0?'':x.n===1?'יום · ':'ימים · '}${esc(x.m.text.split('\n')[0].slice(0,40))}</span></div>`).join('')}</div>`:'';
+ const list=st.mem.filter(m=>st.mf==='all'||m.cat===st.mf).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);
+ if(!list.length){$('#mlist').innerHTML=`<div class="empty"><h3>מה חשוב לזכור?</h3>מידה של נעליים, הקפה האהוב, יום השנה, שם של הגננת. כתבו פעם אחת — ותזכרו לתמיד.</div>`;return}
+ $('#mlist').innerHTML=list.map(m=>`<article class="card"><button class="pin" data-a="pin" data-id="${esc(m.id)}" aria-pressed="${!!m.pin}" aria-label="הצמד">${star(m.pin)}</button>
+  <div class="meta"><span class="kind">${MCAT[m.cat]||'כללי'}</span>${m.date?`<span>${fmt(pd(m.date))}${m.yearly?' · כל שנה':''}</span>`:''}</div>
+  <p style="font-size:17px">${esc(m.text)}</p><div class="meta"><span>נכתב ע״י ${esc(nm(m.by))}</span></div>
+  ${m.by===st.me?`<div class="acts"><button class="ghost" data-a="del" data-k="mem" data-id="${esc(m.id)}">מחק</button></div>`:''}</article>`).join('');
+}
+function renderIdeas(){
+ $('#ci').textContent=st.ideas.length;
+ const list=[...st.ideas].sort((a,b)=>b.at-a.at);
+ if(!list.length){$('#ilist').innerHTML=`<div class="empty"><h3>הלוח ריק</h3>זרקו לכאן רעיון לטיול, מחשבה מהיום או חלום משותף. רעיון שאהבתם? הפכו אותו למשימה.</div>`;return}
+ $('#ilist').innerHTML=list.map(i=>{const h=i.hearts||[];return `<article class="card">
+  <div class="meta"><span class="kind">${IKIND[i.kind]||'רעיון'}</span><span>${esc(nm(i.by))} · ${fmt(new Date(i.at))}</span></div>
+  <p style="font-size:17px">${esc(i.text)}</p>
+  <div class="acts"><button class="heartbtn" data-a="heart" data-id="${esc(i.id)}" aria-pressed="${h.includes(st.me)}">${heart}<span>${h.length||''}</span></button>
+  <button class="ghost" data-a="toquest" data-id="${esc(i.id)}">הפוך למשימה</button>
+  ${i.by===st.me?`<button class="ghost" data-a="del" data-k="ideas" data-id="${esc(i.id)}">מחק</button>`:''}</div></article>`}).join('');
+}
+function jar(n){const c=['#f5b83d','#ff8fa3','#ff4d6d','#f4e0c4','#e98a3a'];let s='';
+ for(let i=0;i<Math.min(n,36);i++){const r=Math.floor(i/6),col=i%6,x=32+col*16+(r%2?5:0),y=170-r*16,rot=((i*37)%30)-15;s+=`<rect x="${x}" y="${y}" width="15" height="11" rx="2" fill="${c[i%5]}" transform="rotate(${rot} ${x+7} ${y+5})"/>`}
+ return `${s}<path d="M42 30h76v14c14 8 22 20 22 36v96c0 10-8 16-18 16H38c-10 0-18-6-18-16V80c0-16 8-28 22-36z" fill="rgba(255,255,255,.07)" stroke="#f4e0c4" stroke-width="4"/><path d="M34 70v90" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/><rect x="36" y="14" width="88" height="18" rx="5" fill="#b3123b"/>`}
+function renderThanks(){
+ $('#ct').textContent=st.thanks.filter(t=>t.to===st.me).length;
+ const n=st.thanks.length;$('#jarSvg').innerHTML=jar(n);
+ $('#jarN').textContent=n?`${n} פתקים של תודה`:'הצנצנת ריקה';
+ $('#jarP').textContent=n?'כל פתק הוא משהו קטן שמישהו שם לב אליו. ביום קשה — שלפו אחד.':'כתבו פתק ראשון: על משהו קטן שבן/בת הזוג עשו היום.';
+ $('#drawBtn').hidden=!n;if(!n)$('#drawn').innerHTML='';
+ $('#tlist').innerHTML=[...st.thanks].sort((a,b)=>b.at-a.at).map(t=>`<article class="card note"><p style="font-size:17px">${esc(t.text)}</p><div class="meta"><span>מאת ${esc(nm(t.by))} · ${t.to===st.me?'בשבילי':'בשביל '+esc(nm(t.to))}</span><span>${fmt(new Date(t.at))}</span></div>${t.by===st.me?`<div class="acts"><button class="ghost" data-a="del" data-k="thanks" data-id="${esc(t.id)}">מחק</button></div>`:''}</article>`).join('');
+}
+function banners(){
+ const out=[];
+ if(!partner()&&st.couple)out.push(`<div class="banner">קוד הצטרפות לבן/בת הזוג: <b style="letter-spacing:3px;direction:ltr">${esc(st.couple.code)}</b><button data-s="copy">העתק</button></div>`);
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(!standalone&&/iphone|ipad/i.test(navigator.userAgent))out.push(`<div class="banner">להתקנה: כפתור השיתוף ← "הוסף למסך הבית"</div>`);
+ else if(!standalone&&installEvt)out.push(`<div class="banner">אפשר להתקין כאפליקציה<button data-s="install">התקנה</button></div>`);
+ if(standalone&&'Notification' in window&&Notification.permission==='default')out.push(`<div class="banner">לקבל התראה כשמגיעה משימה או פתק?<button data-s="notify">הפעלה</button></div>`);
+ $('#banners').innerHTML=out.join('');
+}
+function renderAll(){if(!st.me)return;heroes();renderQuests();renderMem();renderIdeas();renderThanks();banners()}
+
+/* ---------- data ---------- */
+const ref=(k,id)=>doc(db,'couples',st.cid,COL[k],id);
+const fail=()=>toast('לא הצלחנו לשמור','בדקו חיבור ונסו שוב');
+const put=(k,o)=>setDoc(ref(k,o.id),o).catch(fail);
+const patch=(k,id,ch)=>updateDoc(ref(k,id),ch).catch(fail);
+const del=(k,id)=>deleteDoc(ref(k,id)).catch(fail);
+
+function notify(title,body){
+ if(document.visibilityState==='hidden'&&'Notification' in window&&Notification.permission==='granted'){
+  navigator.serviceWorker?.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',lang:'he',dir:'rtl'})).catch(()=>{});
+ }else toast(title,body);
+}
+
+function startCouple(cid){
+ st.cid=cid;unsubs.forEach(u=>u());unsubs=[];
+ unsubs.push(onSnapshot(doc(db,'couples',cid),s=>{
+  if(!s.exists()){return}
+  st.couple=s.data();
+  const p=partner();
+  if(p)st.quests.concat(st.thanks).filter(x=>x.to==='partner'&&x.by===st.me).forEach(x=>updateDoc(ref(st.quests.includes(x)?'quests':'thanks',x.id),{to:p}).catch(()=>{}));
+  renderAll();
+ },()=>{$('#status').textContent='אין גישה ליומן. נסו לצאת ולהיכנס שוב.'}));
+ Object.keys(COL).forEach(k=>{let first=true;
+  unsubs.push(onSnapshot(collection(db,'couples',cid,COL[k]),s=>{
+   st[k]=s.docs.map(d=>{const o={...d.data(),id:d.id};if(o.to)o.to=toTo(o.to);return o});
+   if(!first&&!s.metadata.hasPendingWrites)s.docChanges().forEach(c=>{const o=c.doc.data();if(c.type!=='added'||o.by===st.me)return;const who=nm(o.by);
+    if(k==='quests'&&(o.to===st.me||o.to==='both'||o.to==='partner'))notify('משימה חדשה מ'+who,o.title);
+    if(k==='thanks')notify('פתק חדש בצנצנת','מ'+who+': '+o.text.slice(0,80));
+    if(k==='ideas')notify(who+' כתב/ה רעיון',o.text.slice(0,80));
+   });
+   if(!s.metadata.fromCache)first=false;
+   $('#status').textContent=s.metadata.fromCache?'במצב לא מקוון — הכול יסתנכרן כשיחזור החיבור':'';
+   renderAll();
+  },()=>{}));
+ });
+ show('app');renderAll();
+}
+
+/* ---------- auth ---------- */
+let mode='login';
+const ERR={'auth/invalid-email':'כתובת מייל לא תקינה','auth/email-already-in-use':'המייל כבר רשום — נסו להיכנס','auth/weak-password':'סיסמה של 6 תווים לפחות','auth/invalid-credential':'מייל או סיסמה שגויים','auth/wrong-password':'מייל או סיסמה שגויים','auth/user-not-found':'אין חשבון עם המייל הזה','auth/too-many-requests':'יותר מדי ניסיונות, נסו בעוד כמה דקות','auth/network-request-failed':'אין חיבור לאינטרנט','auth/missing-password':'צריך סיסמה'};
+const errMsg=e=>ERR[e?.code]||'משהו השתבש, נסו שוב';
+$('#authToggle').onclick=()=>{mode=mode==='login'?'signup':'login';$('#nameRow').hidden=mode==='login';$('#authGo').textContent=mode==='login'?'כניסה':'הרשמה';$('#authToggle').textContent=mode==='login'?'אין לך חשבון? הרשמה':'כבר יש לך חשבון? כניסה';$('#a-pass').autocomplete=mode==='login'?'current-password':'new-password';$('#authErr').textContent=''};
+$('#authReset').onclick=async()=>{const em=$('#a-email').value.trim();if(!em){$('#authErr').textContent='כתבו מייל ואז לחצו שוב';return}
+ try{await sendPasswordResetEmail(auth,em);$('#authErr').textContent='נשלח מייל לאיפוס סיסמה'}catch(e){$('#authErr').textContent=errMsg(e)}};
+$('#authForm').onsubmit=async e=>{e.preventDefault();const em=$('#a-email').value.trim(),pw=$('#a-pass').value,name=$('#a-name').value.trim();
+ $('#authErr').textContent='';$('#authGo').disabled=true;
+ try{
+  if(mode==='signup'){if(!name){$('#authErr').textContent='איך לקרוא לך?';return}
+   const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:name});await setDoc(doc(db,'users',c.user.uid),{name});
+   enter(c.user);
+  }else await signInWithEmailAndPassword(auth,em,pw);
+ }catch(e){$('#authErr').textContent=errMsg(e)}finally{$('#authGo').disabled=false}};
+
+let entered=null;
+async function enter(user){
+ if(entered===user.uid)return;entered=user.uid;st.me=user.uid;
+ let u={};try{const s=await getDoc(doc(db,'users',user.uid));u=s.exists()?s.data():{}}catch(e){}
+ if(u.cid)startCouple(u.cid);
+ else{$('#pairHi').textContent='שלום '+(user.displayName||u.name||'')+'!';show('pair')}
+}
+onAuthStateChanged(auth,user=>{if(user)enter(user);else{entered=null;unsubs.forEach(u=>u());unsubs=[];Object.assign(st,{me:null,cid:null,couple:null,quests:[],mem:[],ideas:[],thanks:[]});show('auth')}});
+
+const myName=()=>auth.currentUser?.displayName||'אני';
+$('#createBtn').onclick=async()=>{
+ $('#pairErr').textContent='';const me=st.me;
+ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>A[b%A.length]).join('');
+ const cid=doc(collection(db,'couples')).id;
+ try{
+  await setDoc(doc(db,'couples',cid),{members:[me],names:{[me]:myName()},code,created:Date.now()});
+  await setDoc(doc(db,'invites',code),{cid,owner:me});
+  await setDoc(doc(db,'users',me),{cid,name:myName()},{merge:true});
+  startCouple(cid);
+ }catch(e){$('#pairErr').textContent='לא הצלחנו לפתוח יומן. בדקו את חוקי Firestore.'}
+};
+$('#joinBtn').onclick=async()=>{
+ const code=$('#joinCode').value.trim().toUpperCase();$('#pairErr').textContent='';
+ if(code.length!==6){$('#pairErr').textContent='הקוד הוא 6 תווים';return}
+ try{
+  const inv=await getDoc(doc(db,'invites',code));
+  if(!inv.exists()){$('#pairErr').textContent='לא מצאנו את הקוד הזה';return}
+  const cid=inv.data().cid;
+  await updateDoc(doc(db,'couples',cid),{members:arrayUnion(st.me),['names.'+st.me]:myName()});
+  await setDoc(doc(db,'users',st.me),{cid,name:myName()},{merge:true});
+  startCouple(cid);toast('הצטרפת ליומן!','');
+ }catch(e){$('#pairErr').textContent='היומן הזה כבר מלא, או שהקוד שגוי'}
+};
+
+/* ---------- UI ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;
+ document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+st.tab));
+ $('#addBtn').textContent={quests:'+ משימה חדשה',mem:'+ זיכרון חדש',ideas:'+ רעיון חדש',thanks:'+ פתק תודה'}[st.tab]});
+$('#qf').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;st.qf=b.dataset.f;$('#qf').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderQuests()};
+$('#mf').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mf=b.dataset.m;renderMem()};
+
+let tt;function toast(a,b){const t=$('#toast');t.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+ if(a==='done'){const q=st.quests.find(x=>x.id===id);const who=q.to==='both'?st.me:q.to;const before=lvl(xpOf(who)).n,gain=DIFF[q.diff]?.xp||0;
+  patch('quests',id,{done:true,doneAt:Date.now()});const after=lvl(xpOf(who)+gain).n;
+  toast(`+${gain} XP`,after>before?`עלית לרמה ${after}!`:(q.loot?'הפרס: '+q.loot:'משימה הושלמה'))}
+ if(a==='undo')patch('quests',id,{done:false,doneAt:null});
+ if(a==='del'){if(b.dataset.sure){del(b.dataset.k,id);return}b.dataset.sure=1;b.textContent='בטוח? לחצו שוב';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='מחק'}},3000)}
+ if(a==='pin'){const m=st.mem.find(x=>x.id===id);patch('mem',id,{pin:!m.pin})}
+ if(a==='heart'){const i=st.ideas.find(x=>x.id===id),h=new Set(i.hearts||[]);h.has(st.me)?h.delete(st.me):h.add(st.me);patch('ideas',id,{hearts:[...h]})}
+ if(a==='toquest'){const i=st.ideas.find(x=>x.id===id);openForm('quests',{title:i.text.split('\n')[0].slice(0,80),note:i.text})}
+ if(a==='draw'&&st.thanks.length){const t=st.thanks[Math.floor(Math.random()*st.thanks.length)];$('#drawn').innerHTML=`<article class="card note drawn"><p>${esc(t.text)}</p><div class="meta"><span>מאת ${esc(nm(t.by))} · ${fmt(new Date(t.at))}</span></div></article>`}
+});
+
+/* settings & banner actions */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;banners()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
+ if(s==='copy'){try{await navigator.clipboard.writeText(`הצטרפ/י ליומן המסע שלנו: ${location.href}\nקוד: ${st.couple.code}`);toast('הועתק','שלחו לבן/בת הזוג')}catch(err){toast('הקוד: '+st.couple.code,'')}}
+ if(s==='install'&&installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;banners()}
+ if(s==='notify'&&'Notification' in window){const p=await Notification.requestPermission();toast(p==='granted'?'התראות הופעלו':'ההתראות לא הופעלו','');banners();closeForm()}
+ if(s==='logout'){closeForm();await signOut(auth)}
+});
+$('#gearBtn').onclick=()=>{fk='settings';const p=partner();
+ form.innerHTML=`<h2 id="dlgT">הגדרות</h2><div class="set">
+  <div class="row"><span>מחובר/ת בתור <b>${esc(myName())}</b></span></div>
+  <div class="row"><span>בן/בת הזוג: <b>${p?esc(nm(p)):'עוד לא הצטרף/ה'}</b></span></div>
+  ${!p&&st.couple?`<div class="row"><div><div>קוד הצטרפות</div><div class="code">${esc(st.couple.code)}</div></div><button type="button" class="go" data-s="copy">העתק</button></div>`:''}
+  ${'Notification' in window?`<div class="row"><span>התראות: ${Notification.permission==='granted'?'פעילות':Notification.permission==='denied'?'חסומות בהגדרות הטלפון':'כבויות'}</span>${Notification.permission==='default'?'<button type="button" class="go" data-s="notify">הפעלה</button>':''}</div>`:''}
+  <div class="row"><span>יציאה מהחשבון</span><button type="button" class="ghost" data-s="logout">יציאה</button></div>
+ </div><div class="foot"><button class="ghost" type="button" id="f-x" style="flex:1">סגירה</button></div>`;
+ dlg.classList.add('on')};
+
+/* forms */
+const dlg=$('#dlg'),form=$('#form');let fk='quests';
+const seg=(name,opts,val)=>`<div class="seg" data-seg="${name}">${Object.entries(opts).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===val}">${esc(v)}</button>`).join('')}</div>`;
+function openForm(k,pre={}){fk=k;const p=partner();
+ if(k==='quests')form.innerHTML=`<h2 id="dlgT">משימה חדשה</h2>
+  <label for="f-title">שם המשימה</label><input type="text" id="f-title" maxlength="120" value="${esc(pre.title||'')}" placeholder="להזמין שולחן לשישי">
+  <label for="f-note">פרטים</label><textarea id="f-note" maxlength="1000" placeholder="מה צריך לדעת?">${esc(pre.note||'')}</textarea>
+  <label>למי?</label>${seg('to',{partner:p?nm(p):'בן/בת הזוג',me:'לעצמי',both:'לשנינו'},'partner')}
+  <label>סוג</label>${seg('type',TYPE,'side')}
+  <label>רמת קושי</label>${seg('diff',{easy:'קלה · 10',mid:'בינונית · 25',epic:'אפית · 50'},'mid')}
+  <div class="row2"><div><label for="f-due">עד מתי</label><input type="date" id="f-due"></div><div><label for="f-loot">פרס (רשות)</label><input type="text" id="f-loot" maxlength="80" placeholder="קפה במיטה"></div></div>`;
+ if(k==='mem')form.innerHTML=`<h2 id="dlgT">זיכרון חדש</h2>
+  <label for="f-text">מה לזכור?</label><textarea id="f-text" maxlength="1000" placeholder="מידת טבעת: 52"></textarea>
+  <label for="f-cat">קטגוריה</label><select id="f-cat">${Object.entries(MCAT).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select>
+  <label for="f-date">תאריך (רשות)</label><input type="date" id="f-date">
+  <label class="check"><input type="checkbox" id="f-yearly"> חוזר כל שנה (יום הולדת, יום נישואין)</label>`;
+ if(k==='ideas')form.innerHTML=`<h2 id="dlgT">רעיון חדש</h2><label>סוג</label>${seg('kind',IKIND,'idea')}
+  <label for="f-text">מה עובר לך בראש?</label><textarea id="f-text" maxlength="1500" placeholder="סופ״ש בצפון באביב?"></textarea>`;
+ if(k==='thanks')form.innerHTML=`<h2 id="dlgT">פתק תודה</h2>
+  <label for="f-text">על מה תודה?</label><textarea id="f-text" maxlength="500" placeholder="תודה שהכנת לי קפה כשהייתי עייף"></textarea>`;
+ form.innerHTML+=`<div class="foot"><button class="go" type="submit">${k==='quests'?'שלח משימה':k==='thanks'?'לצנצנת':'שמור'}</button><button class="ghost" type="button" id="f-x">ביטול</button></div>`;
+ dlg.classList.add('on');setTimeout(()=>form.querySelector('input,textarea')?.focus(),60);
+}
+function closeForm(){dlg.classList.remove('on')}
+form.addEventListener('click',e=>{const b=e.target.closest('[data-seg] button');if(b)b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(e.target.id==='f-x')closeForm()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
+const sv=n=>form.querySelector(`[data-seg="${n}"] [aria-pressed=true]`)?.dataset.v;
+form.addEventListener('submit',e=>{e.preventDefault();if(fk==='settings')return;
+ const v=id=>(form.querySelector('#'+id)?.value||'').trim(),base={id:uid(),by:st.me,at:Date.now()};
+ if(fk==='quests'){if(!v('f-title'))return;let to=sv('to');to=to==='me'?st.me:to==='both'?'both':(partner()||'partner');
+  put('quests',{...base,title:v('f-title'),note:v('f-note'),to,type:sv('type'),diff:sv('diff'),due:v('f-due')||null,loot:v('f-loot'),done:false});toast('המשימה נשלחה','')}
+ if(fk==='mem'){if(!v('f-text'))return;put('mem',{...base,text:v('f-text'),cat:v('f-cat'),date:v('f-date')||null,yearly:form.querySelector('#f-yearly').checked,pin:false})}
+ if(fk==='ideas'){if(!v('f-text'))return;put('ideas',{...base,text:v('f-text'),kind:sv('kind'),hearts:[]})}
+ if(fk==='thanks'){if(!v('f-text'))return;put('thanks',{...base,text:v('f-text'),to:partner()||'partner'});toast('הפתק נכנס לצנצנת','')}
+ closeForm()});
+$('#addBtn').onclick=()=>openForm(st.tab);
+</script>
+</body>
+</html>
